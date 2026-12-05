@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jamogan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,700;1,500&family=Archivo:wght@400;600&display=swap">
+<style>
+/* VOICE: reverent but playful — a parish pipe organ you can sit down at and play now.
+   IDEA: an oak organ console: drawknob stops in jambs, one manual, thumb pistons, a pedalboard, and a big stone building around it.
+   PICTURE: the whole console, stops large enough to pull, keys and pedals large enough to play.
+   COLOUR and TYPE: dark oak #2b1a10, oak #4a2e1a, gilt #c9a24a, ivory stop faces, reed red #a8261b; EB Garamond + Archivo.
+   LAYOUT: modest title, then the console full width; help text beneath. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ece6dc,#141110);--ink:light-dark(#1d1510,#efe6da);--mute:light-dark(#5d5148,#b4a698);
+  --oak:#4a2e1a;--oak2:#5e3b22;--dark:#2b1a10;--gilt:#c9a24a;--ivory:#f4ecd8;--red:#a8261b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,48px) max(4vw,12px);max-width:1240px;margin:0 auto}
+h1{font:700 clamp(34px,5vw,56px)/1.05 "EB Garamond",serif;margin:0 0 4px;text-wrap:balance}
+.lede{margin:0 0 20px;color:var(--mute);max-width:66ch}
+.con{background:repeating-linear-gradient(90deg,#ffffff06 0 2px,transparent 2px 9px),linear-gradient(var(--oak2),var(--oak) 30%,var(--dark));
+  border-radius:14px;padding:18px clamp(12px,2.4vw,30px) 26px;box-shadow:0 24px 40px -18px #000a,inset 0 2px 0 #ffffff1f;color:var(--ivory)}
+.top{display:flex;align-items:center;gap:12px;font:700 26px/1 "EB Garamond",serif;color:var(--gilt);letter-spacing:.04em;margin-bottom:14px}
+.lamp{width:14px;height:14px;border-radius:50%;background:#3a2a10;box-shadow:inset 0 1px 2px #0008}
+.lamp.on{background:#ffcf5a;box-shadow:0 0 10px #ffcf5a,inset 0 -2px 3px #0004}
+.jambs{display:flex;flex-wrap:wrap;gap:14px 26px}
+.grp{flex:1 1 auto}
+.grp h2{font:italic 500 17px/1 "EB Garamond",serif;color:var(--gilt);margin:0 0 10px;border-bottom:1px solid #c9a24a55;padding-bottom:6px}
+.grp.gt{flex-basis:560px}
+.knobs{display:flex;flex-wrap:wrap;gap:16px 14px}
+.stop{width:76px;height:76px;border-radius:50%;border:0;cursor:pointer;padding:6px;display:grid;place-content:center;text-align:center;
+  font:600 12.5px/1.08 "EB Garamond",serif;color:#2a1c12;background:radial-gradient(circle at 50% 38%,#e9dfc9,#cfc1a2 70%,#b3a27f);
+  box-shadow:0 0 0 4px #3a2414,0 0 0 6px #1a0f08,0 2px 3px 6px #0005;transition:transform .08s,box-shadow .08s,filter .08s;filter:saturate(.7) brightness(.86)}
+.stop small{display:block;font-size:13px;font-weight:700;margin-top:2px}
+.stop.reed{color:var(--red)}
+.stop.cpl{color:#1d2a44}
+.stop[aria-pressed=true]{transform:scale(1.08);filter:none;background:radial-gradient(circle at 50% 38%,#fffdf6,#f1e7d0 60%,#d8c8a6);
+  box-shadow:0 0 0 4px var(--gilt),0 0 0 6px #1a0f08,0 12px 14px 5px #000b}
+.desk{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;margin:20px 0 4px;padding:12px 14px;background:#00000033;border-radius:8px}
+.ctl{display:flex;flex-direction:column;font-size:13px;font-weight:600;gap:2px}
+.ctl input{width:110px;accent-color:var(--gilt);height:28px}
+.ctl output{font-weight:400;color:#d8cbb3}
+.seg{display:flex;gap:4px}
+.seg button,.oct button{font:600 14px Archivo,sans-serif;min-height:44px;padding:0 12px;border:0;border-radius:5px;cursor:pointer;background:#e9dfc9;color:#1d1510;box-shadow:0 3px 0 #0006}
+.seg button[aria-pressed=true]{background:var(--gilt);transform:translateY(2px);box-shadow:0 1px 0 #0006}
+.oct{display:flex;align-items:center;gap:6px}.oct button{width:44px;font-size:22px;padding:0}
+.oct button:disabled{opacity:.4;cursor:default}.oct output{min-width:6.5em;text-align:center}
+button:focus-visible,input:focus-visible{outline:3px solid #ffcf5a;outline-offset:3px}
+.slot{height:10px;margin:14px 2px 0;border-radius:3px;background:#120a06;box-shadow:inset 0 2px 3px #000;position:relative}
+#range{position:absolute;top:2px;bottom:2px;background:#c9a24a99;border-radius:2px;transition:left .15s}
+.kb{position:relative;display:flex;user-select:none;touch-action:none}
+.man{height:clamp(150px,22vw,220px);margin-top:8px}
+.key{position:relative;flex:1;background:linear-gradient(#fffaf0,var(--ivory) 80%,#e3dac6);border:1px solid #7a6a55;border-top:0;border-radius:0 0 4px 4px;cursor:pointer}
+.key.blk{position:absolute;top:0;height:62%;z-index:2;background:linear-gradient(#3a302a,#120d0a 85%);border-color:#000;border-radius:0 0 3px 3px}
+.key.on{background:linear-gradient(#e9e1cf,#d8ccb2)}.key.blk.on{background:linear-gradient(#1a1410,#000)}
+.key b{position:absolute;bottom:5px;left:0;right:0;text-align:center;font:600 10px Archivo,sans-serif;color:#8a7a66}
+.pist{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:14px 0 18px;font:italic 500 15px "EB Garamond",serif;color:var(--gilt)}
+.pist button{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;font:700 16px Archivo,sans-serif;color:#2a1c12;
+  background:radial-gradient(circle at 40% 35%,#fff2c4,var(--gilt) 60%,#8a6a26);box-shadow:0 3px 0 #0008}
+.pist button:active{transform:translateY(2px);box-shadow:0 1px 0 #0008}
+.pist button.gc{background:radial-gradient(circle at 40% 35%,#f4ecd8,#b9ad96 60%,#6d6350)}
+.pb{height:clamp(90px,12vw,130px);background:#1a0f08;padding:0 4px 6px;border-radius:0 0 6px 6px}
+.pb .key{background:linear-gradient(#b98a5a,#9c7046 70%,#7b5533);border-color:#2b1a10;margin:0 1px;border-radius:0 0 3px 3px}
+.pb .key.blk{height:55%;background:linear-gradient(#2b1d14,#0c0805);border-color:#000;margin:0}
+.pb .key.on{background:linear-gradient(#8b6440,#6d4b2c)}.pb .key.blk.on{background:#000}
+.pb .key b{color:#f0dcc0aa}
+.plab{font:italic 500 15px "EB Garamond",serif;color:var(--gilt);margin-bottom:6px}
+.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 32px;margin-top:22px;color:var(--mute);font-size:15px}
+.help h2{font:700 20px/1.2 "EB Garamond",serif;color:var(--ink);margin:0 0 4px}
+kbd{font:600 13px Archivo,sans-serif;border:1px solid currentColor;border-radius:4px;padding:0 5px}
+#start{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#120a06cc;border-radius:6px;color:var(--ivory);
+  font:700 24px "EB Garamond",serif;border:0;cursor:pointer;width:100%}
+#start[hidden]{display:none}
+@media(max-width:600px){.stop{width:66px;height:66px;font-size:11px}.key b{display:none}.ctl input{width:96px}}
+@media(prefers-reduced-motion:reduce){.stop,#range{transition:none}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>Jamogan</h1>
+  <p class="lede">A church pipe organ, synthesised live in your browser. Pull out the stops, play the manual and the pedals, and hear every pipe ring round a stone building.</p>
+  <div class="con">
+    <div class="top"><span class="lamp" id="lamp"></span>Jamogan</div>
+    <div class="jambs">
+      <div class="grp gt"><h2>Great</h2><div class="knobs" id="sGt"></div></div>
+      <div class="grp"><h2>Pedal</h2><div class="knobs" id="sPd"></div></div>
+      <div class="grp"><h2>Couplers</h2><div class="knobs" id="sCp"></div></div>
+    </div>
+    <div class="desk">
+      <label class="ctl">Swell pedal <input id="swell" type="range" min="0" max="1" step="0.01" value="0.85"><output id="swellO">85%</output></label>
+      <label class="ctl">Volume <input id="vol" type="range" min="0" max="1" step="0.01" value="0.7"><output id="volO">70%</output></label>
+      <label class="ctl">Reverb <input id="rev" type="range" min="0" max="1" step="0.01" value="0.55"><output id="revO">55%</output></label>
+      <div class="ctl" role="group" aria-labelledby="bL"><span id="bL">Building</span><div class="seg" id="bld"></div></div>
+      <div class="ctl" role="group" aria-labelledby="octL"><span id="octL">Computer keys</span>
+        <div class="oct"><button id="octDn" aria-label="Move computer keys an octave lower">−</button><output id="octO" aria-live="polite">C4–F5</output><button id="octUp" aria-label="Move computer keys an octave higher">+</button></div></div>
+    </div>
+    <div class="slot"><div id="range"></div></div>
+    <div style="position:relative">
+      <div class="kb man" id="kb" aria-label="Manual"></div>
+      <button id="start">Click to switch the blower on</button>
+    </div>
+    <div class="pist" id="pist" role="group" aria-label="General pistons"><span>Pistons</span></div>
+    <div class="plab">Pedalboard</div>
+    <div class="kb pb" id="pb" aria-label="Pedalboard"></div>
+  </div>
+  <div class="help">
+    <div><h2>Stops</h2>Pull a stop to make its rank of pipes speak; push it in to silence it. You can change stops while you hold a chord. Stops marked in red are reeds. The numbers are pipe lengths: 16′ sounds an octave below the key, 4′ an octave above.</div>
+    <div><h2>Play</h2>Click or touch the manual and pedals, or use your computer keyboard: <kbd>A</kbd>–<kbd>'</kbd> are the white keys and <kbd>W E T Y U O P</kbd> the black keys. <kbd>Z</kbd>/<kbd>X</kbd> move them an octave. A MIDI keyboard plugged into Chrome plays the manual on channel 1 and the pedals on channel 2; its expression pedal works the swell.</div>
+    <div><h2>Pistons</h2>Press <kbd>1</kbd>–<kbd>5</kbd> for ready-made registrations, from quiet flutes to full organ, and <kbd>0</kbd> to push every stop in.</div>
+  </div>
+</main>
+<script>
+{
+const MLO=36,MHI=84,PLO=36,PHI=67,NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+// harmonic recipes (relative amplitude of partials 1, 2, 3 …) for each kind of pipe
+const KIND={
+  diap:[1,.5,.3,.18,.12,.08,.06,.04,.03,.02],
+  diap2:[1,.3,.12,.06,.03],
+  stopped:[1,.02,.22,.01,.06,0,.02],
+  flute:[1,.25,.08,.04,.02],
+  string:[1,.7,.55,.45,.38,.32,.27,.23,.2,.17,.15,.13,.11,.1,.09,.08],
+  reed:[1,.95,.85,.8,.7,.62,.55,.48,.42,.37,.32,.28,.24,.21,.18,.15,.13,.11,.09,.08],
+  oboe:[.5,.8,1,.7,.45,.3,.22,.15,.1,.07,.05]};
+// how each kind speaks: attack time and the amount of "chiff" (breathy start) a flue pipe makes
+const SPEECH={diap:{atk:.05,ch:.10},diap2:{atk:.035,ch:.08},stopped:{atk:.04,ch:.16},flute:{atk:.05,ch:.12},
+  string:{atk:.12,ch:.03},reed:{atk:.025,ch:0},oboe:{atk:.03,ch:0},mix:{atk:.03,ch:.05}};
+const STOPS=[
+  {id:'bd16',div:'m',name:'Bourdon',ft:'16′',kind:'stopped',r:.5,lvl:.42},
+  {id:'od8',div:'m',name:'Open Diapason',ft:'8′',kind:'diap',r:1,lvl:.42},
+  {id:'sd8',div:'m',name:'Stopped Diapason',ft:'8′',kind:'stopped',r:1,lvl:.4},
+  {id:'sal8',div:'m',name:'Salicional',ft:'8′',kind:'string',r:1,lvl:.22},
+  {id:'vc8',div:'m',name:'Voix Céleste',ft:'8′',kind:'string',r:1,lvl:.22,det:8},
+  {id:'pr4',div:'m',name:'Principal',ft:'4′',kind:'diap',r:2,lvl:.3},
+  {id:'fl4',div:'m',name:'Harmonic Flute',ft:'4′',kind:'flute',r:2,lvl:.28},
+  {id:'tw',div:'m',name:'Twelfth',ft:'2⅔′',kind:'diap2',r:3,lvl:.16},
+  {id:'fi2',div:'m',name:'Fifteenth',ft:'2′',kind:'diap2',r:4,lvl:.18},
+  {id:'mx',div:'m',name:'Mixture',ft:'III',kind:'mix',lvl:.1},
+  {id:'ob8',div:'m',name:'Oboe',ft:'8′',kind:'oboe',r:1,lvl:.2,reed:1},
+  {id:'tr8',div:'m',name:'Trumpet',ft:'8′',kind:'reed',r:1,lvl:.38,reed:1},
+  {id:'sb16',div:'p',name:'Subbass',ft:'16′',kind:'stopped',r:.5,lvl:.6},
+  {id:'oc8',div:'p',name:'Octave',ft:'8′',kind:'diap',r:1,lvl:.38},
+  {id:'tb16',div:'p',name:'Trombone',ft:'16′',kind:'reed',r:.5,lvl:.3,reed:1}];
+const CPL=[{id:'gp',name:'Great to Pedal'},{id:'trem',name:'Tremulant'}];
+const PISTONS=[
+  {n:'1',name:'Quiet',stops:['sd8','sal8','sb16'],swell:.6},
+  {n:'2',name:'Celestes',stops:['sal8','vc8','sb16','trem'],swell:.7},
+  {n:'3',name:'Flutes',stops:['sd8','fl4','sb16','gp'],swell:.85},
+  {n:'4',name:'Hymn',stops:['od8','sd8','pr4','fi2','sb16','oc8','gp'],swell:.9},
+  {n:'5',name:'Full organ',stops:['bd16','od8','sd8','pr4','fl4','tw','fi2','mx','tr8','sb16','oc8','tb16','gp'],swell:1}];
+const BUILDINGS=[{name:'Chapel',t:1.8},{name:'Church',t:3.4},{name:'Cathedral',t:6.5}];
+const KEYMAP=['KeyA','KeyW','KeyS','KeyE','KeyD','KeyF','KeyT','KeyG','KeyY','KeyH','KeyU','KeyJ','KeyK','KeyO','KeyL','KeyP','Semicolon','Quote'];
+const BASE=60,SHLO=-2,SHHI=1;
+const $=id=>document.getElementById(id);
+const isBlack=m=>[1,3,6,8,10].includes(m%12),nm=m=>NAMES[m%12]+(Math.floor(m/12)-1);
+let ctx,waves={},manBus,pedBus,swellG,swellF,tremG,pitchBus,tremLfo,tremPitch,tremAmp,master,dry,wet,verb,windG,noiseBuf;
+let shift=0,building=2;const on=new Set(),voices=new Map(),down=new Map();
+const save=(k,v)=>{try{localStorage.setItem('jg-'+k,JSON.stringify(v))}catch(e){}};
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('jg-'+k));return v??d}catch(e){return d}};
+
+/* ---- UI ---- */
+const knob=(s,cls='')=>`<button class="stop ${s.reed?'reed':''} ${cls}" data-s="${s.id}" aria-pressed="false">${s.name}${s.ft?`<small>${s.ft}</small>`:''}</button>`;
+$('sGt').innerHTML=STOPS.filter(s=>s.div==='m').map(s=>knob(s)).join('');
+$('sPd').innerHTML=STOPS.filter(s=>s.div==='p').map(s=>knob(s)).join('');
+$('sCp').innerHTML=CPL.map(s=>knob(s,'cpl')).join('');
+$('pist').insertAdjacentHTML('beforeend',PISTONS.map((p,i)=>`<button data-p="${i}" title="${p.name}" aria-label="Piston ${p.n}: ${p.name}">${p.n}</button>`).join('')+
+  '<button class="gc" data-p="-1" title="General cancel" aria-label="General cancel: push every stop in">0</button>');
+$('bld').innerHTML=BUILDINGS.map((b,i)=>`<button data-b="${i}" aria-pressed="false">${b.name}</button>`).join('');
+
+function keys(el,lo,hi,div){
+  const whites=[],map=new Map();for(let m=lo;m<=hi;m++)if(!isBlack(m))whites.push(m);
+  el.innerHTML=whites.map(m=>`<div class="key" data-d="${div}" data-m="${m}"><b>${m%12===0?nm(m):''}</b></div>`).join('');
+  const w=100/whites.length;
+  for(let m=lo;m<=hi;m++)if(isBlack(m)){const i=whites.indexOf(m-1)+1;
+    el.insertAdjacentHTML('beforeend',`<div class="key blk" data-d="${div}" data-m="${m}" style="left:${i*w-w*.3}%;width:${w*.6}%"></div>`)}
+  el.querySelectorAll('.key').forEach(k=>map.set(+k.dataset.m,k));return{map,whites};
+}
+const MAN=keys($('kb'),MLO,MHI,'m'),PED=keys($('pb'),PLO,PHI,'p');
+
+function showStops(){document.querySelectorAll('.stop').forEach(b=>b.setAttribute('aria-pressed',on.has(b.dataset.s)))}
+function stopsChanged(){showStops();save('stops',[...on]);applyControls();if(ctx)for(const v of voices.values())sync(v)}
+document.querySelector('.jambs').addEventListener('click',e=>{const b=e.target.closest('.stop');if(!b)return;
+  const id=b.dataset.s;on.has(id)?on.delete(id):on.add(id);stopsChanged()});
+function piston(i){on.clear();if(i>=0){PISTONS[i].stops.forEach(s=>on.add(s));$('swell').value=PISTONS[i].swell}stopsChanged()}
+$('pist').addEventListener('click',e=>{const b=e.target.closest('button');if(b)piston(+b.dataset.p)});
+load('stops',PISTONS[3].stops).forEach(s=>on.add(s));showStops();
+
+/* ---- Audio engine ---- */
+function init(){
+  if(ctx){ctx.resume();return}
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  for(const k in KIND){const a=KIND[k],im=new Float32Array(a.length+1);a.forEach((v,i)=>im[i+1]=v);waves[k]=ctx.createPeriodicWave(new Float32Array(a.length+1),im)}
+  noiseBuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
+  const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  // manual: swell box (volume and brightness), then the tremulant; the pedal is unenclosed
+  manBus=gain(.32);swellF=filt('lowpass',8000,.5);swellG=gain(1);tremG=gain(1);
+  pedBus=gain(.36);
+  const mix=gain(1);manBus.connect(swellF).connect(swellG).connect(tremG).connect(mix);pedBus.connect(mix);
+  verb=ctx.createConvolver();dry=gain(1);wet=gain(.5);master=gain(.7);
+  const comp=ctx.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=5;comp.attack.value=.01;
+  mix.connect(dry).connect(master);mix.connect(verb).connect(wet).connect(master);master.connect(comp).connect(ctx.destination);
+  // tremulant: a shared wobble in loudness and a little in pitch, for the manual pipes
+  pitchBus=gain(1);tremLfo=ctx.createOscillator();tremLfo.frequency.value=5.6;
+  tremAmp=gain(0);tremPitch=gain(0);tremLfo.connect(tremAmp).connect(tremG.gain);tremLfo.connect(tremPitch).connect(pitchBus);tremLfo.start();
+  // the blower: a low rumble while the organ is on, and wind noise while pipes speak
+  const n=ctx.createBufferSource();n.buffer=noiseBuf;n.loop=true;
+  const rumble=gain(.035);n.connect(filt('lowpass',70,.7)).connect(rumble).connect(mix);
+  windG=gain(0);n.connect(filt('bandpass',900,.6)).connect(windG).connect(mix);n.start();
+  makeVerb();applyControls();
+  ctx.onstatechange=updateBlower;updateBlower();
+  for(const v of voices.values())sync(v);
+}
+function updateBlower(){const r=ctx.state==='running';$('lamp').classList.toggle('on',r);$('start').hidden=r}
+function filt(type,f,q=1){const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;return b}
+function gain(v){const g=ctx.createGain();g.gain.value=v;return g}
+
+// the building: decaying stereo noise that grows darker as it dies away, with a few early echoes off the walls
+function makeVerb(){
+  const T=BUILDINGS[building].t,sr=ctx.sampleRate,len=Math.floor(sr*(T+.3)),pre=Math.floor(sr*(.015+T*.006));
+  const b=ctx.createBuffer(2,len,sr);
+  for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0;
+    for(let i=pre;i<len;i++){const t=(i-pre)/sr,a=Math.max(.04,.85*Math.exp(-t/(T*.35)));
+      y+=a*((Math.random()*2-1)-y);d[i]=y/Math.sqrt(a/(2-a))*Math.exp(-6.9*t/T)*.5}
+    for(let k=0;k<6;k++){const i=pre+Math.floor(sr*(.008+Math.random()*.07));d[i]+=(Math.random()<.5?-1:1)*(.5-k*.06)}}
+  verb.buffer=b;
+}
+
+// one rank of pipes speaking one note; returns what release() needs
+function pipe(s,p,now){
+  const f=440*2**((p-69)/12),sp=SPEECH[s.kind],man=s.div==='m';
+  const ratios=s.kind==='mix'?[4,6,8].map(r=>{while(f*r>3400)r/=2;return r}):[s.r],fp=f*ratios[0];
+  const atk=sp.atk*Math.min(2.6,Math.max(1,(220/fp)**.5)); // big pipes speak slower
+  const lvl=s.lvl*Math.min(1.15,Math.max(.5,(400/fp)**.13)); // and treble pipes are a little gentler
+  const g=gain(0);g.connect(man?manBus:pedBus);
+  g.gain.setValueAtTime(0,now);g.gain.setTargetAtTime(lvl,now,atk/3);
+  const oscs=ratios.map(r=>{const o=ctx.createOscillator();o.setPeriodicWave(waves[s.kind==='mix'?'diap2':s.kind]);
+    o.frequency.value=f*r;o.detune.value=(s.det||0)+(Math.random()-.5)*3;
+    if(man){pitchBus.connect(o.detune);o.addEventListener('ended',()=>pitchBus.disconnect(o.detune))}
+    o.connect(g);o.start(now);return o});
+  oscs[0].addEventListener('ended',()=>g.disconnect());
+  if(sp.ch){ // chiff: a short breathy burst around the second harmonic as the pipe starts to speak
+    const n=ctx.createBufferSource();n.buffer=noiseBuf;n.loopStart=Math.random();
+    const bp=filt('bandpass',Math.min(fp*2,9000),6),cg=gain(0);n.connect(bp).connect(cg).connect(man?manBus:pedBus);
+    cg.gain.setValueAtTime(0,now);cg.gain.linearRampToValueAtTime(sp.ch*lvl*4,now+.012);cg.gain.setTargetAtTime(0,now+.015,atk*.6);
+    n.start(now,Math.random());n.stop(now+.4);n.addEventListener('ended',()=>cg.disconnect());
+  }
+  return{g,oscs,big:fp<110};
+}
+function release(pp,now){const g=pp.g.gain;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);
+  g.setTargetAtTime(0,now,pp.big?.06:.035);pp.oscs.forEach(o=>{try{o.stop(now+.5)}catch(e){}})}
+
+// the ranks a held key should be sounding right now: its own division's stops, plus the Great's through the coupler
+function wanted(div){return STOPS.filter(s=>on.has(s.id)&&(s.div===div||(div==='p'&&s.div==='m'&&on.has('gp'))))}
+function sync(v){
+  const now=ctx.currentTime,want=wanted(v.div),ids=new Set(want.map(s=>s.id));
+  for(const[id,pp]of v.pipes)if(!ids.has(id)){release(pp,now);v.pipes.delete(id)}
+  for(const s of want)if(!v.pipes.has(s.id))v.pipes.set(s.id,pipe(s,v.p,now));
+  updateWind();
+}
+// src names who is holding the key ('p'+pointerId, 'k'+key code, 'midi'), so one input letting go doesn't stop another
+function noteOn(div,p,src){
+  if(div==='m'?p<MLO||p>MHI:p<PLO||p>PHI)return;
+  const k=div+p,held=voices.get(k);if(held){held.by.add(src);return}
+  const v={div,p,pipes:new Map(),by:new Set([src]),el:(div==='m'?MAN:PED).map.get(p)};
+  voices.set(k,v);v.el?.classList.add('on');
+  if(ctx)sync(v);
+}
+function noteOff(div,p,src){
+  const k=div+p,v=voices.get(k);if(!v)return;
+  if(src!=null){v.by.delete(src);if(v.by.size)return}
+  if(ctx){const now=ctx.currentTime;for(const pp of v.pipes.values())release(pp,now)}
+  voices.delete(k);v.el?.classList.remove('on');updateWind();
+}
+function updateWind(){if(!windG)return;let n=0;for(const v of voices.values())n+=v.pipes.size;
+  windG.gain.setTargetAtTime(Math.min(.03,.006*Math.sqrt(n)),ctx.currentTime,.1)}
+
+function applyControls(){
+  const sw=+$('swell').value,vol=+$('vol').value,rv=+$('rev').value;
+  $('swellO').textContent=Math.round(sw*100)+'%';$('volO').textContent=Math.round(vol*100)+'%';$('revO').textContent=Math.round(rv*100)+'%';
+  document.querySelectorAll('#bld button').forEach((b,i)=>b.setAttribute('aria-pressed',i===building));
+  save('ctl',{sw,vol,rv,building});
+  if(!ctx)return;const n=ctx.currentTime;
+  swellG.gain.setTargetAtTime(.22+.78*sw,n,.05);swellF.frequency.setTargetAtTime(900*14**sw,n,.05);
+  master.gain.setTargetAtTime(vol,n,.03);wet.gain.setTargetAtTime(rv*1.1,n,.03);dry.gain.setTargetAtTime(1-rv*.45,n,.03);
+  const t=on.has('trem');tremAmp.gain.setTargetAtTime(t?.17:0,n,.08);tremPitch.gain.setTargetAtTime(t?6:0,n,.08);
+}
+{const c=load('ctl',null);if(c){$('swell').value=c.sw;$('vol').value=c.vol;$('rev').value=c.rv;building=c.building??2}}
+['swell','vol','rev'].forEach(id=>$(id).addEventListener('input',applyControls));
+$('bld').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;building=+b.dataset.b;applyControls();if(ctx)makeVerb()});
+applyControls();
+
+/* ---- Input: pointer (manual and pedals) ---- */
+$('start').addEventListener('click',init);
+const ptr=new Map();
+for(const el of[$('kb'),$('pb')]){
+  el.addEventListener('pointerdown',e=>{init();el.setPointerCapture(e.pointerId);move(e)});
+  el.addEventListener('pointermove',e=>{if(ptr.has(e.pointerId)||e.buttons)move(e)});
+  ['pointerup','pointercancel'].forEach(t=>el.addEventListener(t,e=>{const o=ptr.get(e.pointerId);if(o)noteOff(o.d,o.m,'p'+e.pointerId);ptr.delete(e.pointerId)}));
+}
+function move(e){
+  const k=document.elementFromPoint(e.clientX,e.clientY)?.closest('.key'),old=ptr.get(e.pointerId),id='p'+e.pointerId;
+  const n=k?{d:k.dataset.d,m:+k.dataset.m}:null;
+  if(old&&n&&old.d===n.d&&old.m===n.m)return;if(!old&&!n)return;
+  if(old)noteOff(old.d,old.m,id);
+  if(n){ptr.set(e.pointerId,n);noteOn(n.d,n.m,id)}else ptr.delete(e.pointerId);
+}
+
+/* ---- Input: computer keyboard ---- */
+function setShift(n){
+  shift=Math.max(SHLO,Math.min(SHHI,n));const lo=BASE+12*shift,hi=Math.min(lo+17,MHI);
+  $('octO').textContent=nm(lo)+'–'+nm(hi);$('octDn').disabled=shift<=SHLO;$('octUp').disabled=shift>=SHHI;
+  const r=MAN.map.get(lo).getBoundingClientRect(),q=MAN.map.get(hi).getBoundingClientRect(),b=$('kb').getBoundingClientRect();
+  const w=b.width||1;$('range').style.left=(r.left-b.left)/w*100+'%';$('range').style.width=(q.right-r.left)/w*100+'%';
+  save('shift',shift);
+}
+setShift(load('shift',0));addEventListener('resize',()=>setShift(shift));
+$('octDn').addEventListener('click',()=>setShift(shift-1));
+$('octUp').addEventListener('click',()=>setShift(shift+1));
+addEventListener('keydown',e=>{
+  if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input'))return;
+  const c=e.code,i=KEYMAP.indexOf(c),d=/^(Digit|Numpad)(\d)$/.exec(c);
+  if(i>=0){init();const p=BASE+i+12*shift;down.set(c,p);noteOn('m',p,'k'+c);e.preventDefault()}
+  else if(c==='KeyZ')setShift(shift-1);
+  else if(c==='KeyX')setShift(shift+1);
+  else if(d&&+d[2]<=PISTONS.length)piston(+d[2]-1);
+});
+addEventListener('keyup',e=>{const c=e.code;if(down.has(c)){noteOff('m',down.get(c),'k'+c);down.delete(c)}});
+addEventListener('blur',()=>{[...voices.values()].forEach(v=>noteOff(v.div,v.p));down.clear();ptr.clear()});
+
+/* ---- Input: Web MIDI (Chrome) — channel 1 manual (notes below C2 go to the pedals), channel 2 pedals ---- */
+if(navigator.requestMIDIAccess)navigator.requestMIDIAccess().then(a=>{
+  const hook=()=>a.inputs.forEach(inp=>inp.onmidimessage=ev=>{
+    const[s,n,v]=ev.data,c=s&0xf0,ch=s&0x0f;
+    let div='m',p=n;if(ch===1)div='p';else if(n<MLO){div='p';p=n+12}
+    if(c===0x90&&v>0){init();noteOn(div,p,'midi')}else if(c===0x80||(c===0x90&&v===0))noteOff(div,p,'midi');
+    else if(c===0xb0&&(n===7||n===11)){$('swell').value=v/127;applyControls()}
+  });hook();a.onstatechange=hook;
+}).catch(()=>{});
+}
+</script>
+</body>
+</html>

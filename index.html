@@ -92,6 +92,8 @@ kbd{font:600 13px Archivo,sans-serif;border:1px solid currentColor;border-radius
       <label class="ctl">Swell pedal <input id="swell" type="range" min="0" max="1" step="0.01" value="0.85"><output id="swellO">85%</output></label>
       <label class="ctl">Volume <input id="vol" type="range" min="0" max="1" step="0.01" value="0.7"><output id="volO">70%</output></label>
       <label class="ctl">Reverb <input id="rev" type="range" min="0" max="1" step="0.01" value="0.55"><output id="revO">55%</output></label>
+      <div class="ctl"><span id="blL">Blower noise</span><div class="seg"><button id="blow" aria-labelledby="blL" aria-pressed="false"
+        title="The low rumble of the organ's blower, heard all the time while it's switched on">Off</button></div></div>
       <div class="ctl" role="group" aria-labelledby="bL"><span id="bL">Building</span><div class="seg" id="bld"></div></div>
       <div class="ctl" role="group" aria-labelledby="octL"><span id="octL">Computer keys</span>
         <div class="oct"><button id="octDn" aria-label="Move computer keys an octave lower">−</button><output id="octO" aria-live="polite">C4–F5</output><button id="octUp" aria-label="Move computer keys an octave higher">+</button></div></div>
@@ -155,7 +157,7 @@ const BASE=60,SHLO=-2,SHHI=1;
 const $=id=>document.getElementById(id);
 const isBlack=m=>[1,3,6,8,10].includes(m%12),nm=m=>NAMES[m%12]+(Math.floor(m/12)-1);
 let ctx,waves={},manBus,pedBus,swellG,swellF,tremG,pitchBus,tremLfo,tremPitch,tremAmp,master,dry,wet,verb,windG,noiseBuf;
-let shift=0,building=2;const on=new Set(),voices=new Map(),down=new Map();
+let shift=0,building=2,blower=false,rumble;const on=new Set(),voices=new Map(),down=new Map();
 const save=(k,v)=>{try{localStorage.setItem('jg-'+k,JSON.stringify(v))}catch(e){}};
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('jg-'+k));return v??d}catch(e){return d}};
 
@@ -203,9 +205,9 @@ function init(){
   // tremulant: a shared wobble in loudness and a little in pitch, for the manual pipes
   pitchBus=gain(1);tremLfo=ctx.createOscillator();tremLfo.frequency.value=5.6;
   tremAmp=gain(0);tremPitch=gain(0);tremLfo.connect(tremAmp).connect(tremG.gain);tremLfo.connect(tremPitch).connect(pitchBus);tremLfo.start();
-  // the blower: a low rumble while the organ is on, and wind noise while pipes speak
+  // the blower: a low rumble while the organ is on (only with the blower-noise switch on), and wind noise while pipes speak
   const n=ctx.createBufferSource();n.buffer=noiseBuf;n.loop=true;
-  const rumble=gain(.035);n.connect(filt('lowpass',70,.7)).connect(rumble).connect(mix);
+  rumble=gain(0);n.connect(filt('lowpass',70,.7)).connect(rumble).connect(mix);
   windG=gain(0);n.connect(filt('bandpass',900,.6)).connect(windG).connect(mix);n.start();
   makeVerb();applyControls();
   ctx.onstatechange=updateBlower;updateBlower();
@@ -279,13 +281,16 @@ function applyControls(){
   const sw=+$('swell').value,vol=+$('vol').value,rv=+$('rev').value;
   $('swellO').textContent=Math.round(sw*100)+'%';$('volO').textContent=Math.round(vol*100)+'%';$('revO').textContent=Math.round(rv*100)+'%';
   document.querySelectorAll('#bld button').forEach((b,i)=>b.setAttribute('aria-pressed',i===building));
-  save('ctl',{sw,vol,rv,building});
+  $('blow').setAttribute('aria-pressed',blower);$('blow').textContent=blower?'On':'Off';
+  save('ctl',{sw,vol,rv,building,blower});
   if(!ctx)return;const n=ctx.currentTime;
+  rumble.gain.setTargetAtTime(blower?.035:0,n,.3);
   swellG.gain.setTargetAtTime(.22+.78*sw,n,.05);swellF.frequency.setTargetAtTime(900*14**sw,n,.05);
   master.gain.setTargetAtTime(vol,n,.03);wet.gain.setTargetAtTime(rv*1.1,n,.03);dry.gain.setTargetAtTime(1-rv*.45,n,.03);
   const t=on.has('trem');tremAmp.gain.setTargetAtTime(t?.17:0,n,.08);tremPitch.gain.setTargetAtTime(t?6:0,n,.08);
 }
-{const c=load('ctl',null);if(c){$('swell').value=c.sw;$('vol').value=c.vol;$('rev').value=c.rv;building=c.building??2}}
+{const c=load('ctl',null);if(c){$('swell').value=c.sw;$('vol').value=c.vol;$('rev').value=c.rv;building=c.building??2;blower=!!c.blower}}
+$('blow').addEventListener('click',()=>{blower=!blower;applyControls()});
 ['swell','vol','rev'].forEach(id=>$(id).addEventListener('input',applyControls));
 $('bld').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;building=+b.dataset.b;applyControls();if(ctx)makeVerb()});
 applyControls();

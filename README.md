@@ -9,6 +9,7 @@ Open `index.html` in Chrome, click **Click to switch the blower on**, and play.
 - 15 drawknob stops: a Great division (Bourdon 16′, Open Diapason 8′, Stopped Diapason 8′, Salicional 8′, Voix Céleste 8′, Principal 4′, Harmonic Flute 4′, Twelfth 2⅔′, Fifteenth 2′, Mixture III, Oboe 8′, Trumpet 8′) and a Pedal division (Subbass 16′, Octave 8′, Trombone 16′)
 - Great to Pedal coupler and a tremulant
 - Each pipe is additive synthesis with its own harmonic recipe, a breathy "chiff" as flue pipes speak, slower speech in big bass pipes and a slight random tuning per pipe
+- A "Blower noise" switch (off by default) adds the low rumble of the organ's blower whenever it's switched on
 - Stops can be drawn or pushed in while notes are held
 - A 49-note manual (C2–C6) and a 32-note pedalboard (C2–G4)
 - Swell pedal (volume and brightness of the manual), volume, and reverb with a chapel, church or cathedral building
